@@ -88,6 +88,19 @@ Observed on 2026-12-01 (one full burn with one reload), against door, flue gas a
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
 changes to the minute, so the controller clearly drives the damper from this value.
 
+**Manual mode ends by itself after 3 minutes.** Observed on 2026-12-01 (one time, during phase 4):
+
+| Time (local) | Event |
+|---|---|
+| 21:52:16 | `0x1DEC ← 1` (manual) – 0x1E82 drops to **0** at once |
+| 21:52:44 | `0x1E62 ← 100` – damper 100 % |
+| 21:55:16 | 0x1E82 → **2**, 0x1DEC → **0** (automatic) – nothing was written |
+
+So the controller treats manual air as a short boost: while it lasts 0x1E82 reads 0, and after
+exactly 3 minutes it switches back to automatic and restarts the burn at phase 2 (Abbrand), whose
+damper value is 100 %. The damper therefore stays at 100 % until the controller moves on to phase 3
+(flue gas peak detected) – that is normal automatic behaviour, not a stuck damper.
+
 ### On connect
 
 ```
