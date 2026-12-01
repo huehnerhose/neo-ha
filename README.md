@@ -11,6 +11,7 @@ the characteristics FFF1 (addresses) and FFF2 (values). The link must be encrypt
 |---|---|
 | `esphome/kamin-neo.yaml` | ESPHome configuration for an ESP32 next to the fireplace → Home Assistant |
 | `esphome/lang/en.yaml`, `esphome/lang/de.yaml` | entity names in English / German |
+| `homeassistant/dashboard-kamin.yaml` | Home Assistant dashboard for the fireplace (German entity names) |
 | `tools/neo_read.py` | Python script (bleak) that reads the registers periodically – read only |
 | `tools/pklg_dump.py` | converts PacketLogger traces into readable ATT traffic |
 | `captures/` | your own PacketLogger captures (not in the repo, see `.gitignore`) |
@@ -62,6 +63,17 @@ The controller only allows **one** Bluetooth connection. Turning off the
 
 > **Untested on the ESP32.** Verify reading first, then cross-check the controls once against the app.
 > After using the manual air damper, switch automatic mode back on.
+
+## Home Assistant dashboard
+
+`homeassistant/dashboard-kamin.yaml` is a ready-made dashboard (sections view, built-in cards only,
+no HACS needed): current phase and flue gas temperature with a gauge, the controls, 12-hour history
+graphs and a diagnostics row. It expects the German entity names with the device in the area
+"Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
+
+Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
+Phase names are placeholders ("Phase N") until the meaning of each raw value is known; edit the
+`namen` map in the first markdown card.
 
 ## Python script
 

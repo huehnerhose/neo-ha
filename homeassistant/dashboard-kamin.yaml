@@ -1,0 +1,225 @@
+# Home Assistant dashboard for the fireplace (Lovelace, sections view, built-in cards only).
+# Matches the German entity names (esphome/lang/de.yaml) with the device in the area
+# "Wohnzimmer", so entity IDs look like sensor.wohnzimmer_kamin_abgastemperatur.
+# Card titles and labels are German to match those entities.
+#
+# Install: Settings -> Dashboards -> Add dashboard, open it, then
+# Edit -> three-dot menu -> Raw configuration editor, and paste this file.
+#
+# Phase names are placeholders ("Phase N"); edit the `namen` map in the first markdown card.
+# The gauge segments (60 / 150 / 300 / 360 °C) are estimates.
+
+title: Kamin
+views:
+- title: Kamin
+  path: kamin
+  icon: mdi:fireplace
+  type: sections
+  max_columns: 3
+  dense_section_placement: true
+  badges:
+  - type: entity
+    entity: binary_sensor.wohnzimmer_kamin_kamintur
+    show_name: true
+    name: Tür
+    show_state: true
+    show_icon: true
+    color: red
+  - type: entity
+    entity: switch.wohnzimmer_kamin_kamin_bluetooth_verbunden
+    show_name: true
+    name: Bluetooth
+    show_state: true
+    show_icon: true
+    color: blue
+  - type: entity
+    entity: sensor.wohnzimmer_kamin_raumtemperatur
+    show_name: true
+    name: Raum
+    show_state: true
+    show_icon: true
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Feuer
+      icon: mdi:fire
+      heading_style: title
+    - type: markdown
+      text_only: true
+      grid_options:
+        columns: full
+      content: |-
+        {# Phase names: edit this map once the real names are known #}
+        {% set namen = {0: 'Phase 0', 1: 'Phase 1', 2: 'Phase 2', 3: 'Phase 3', 4: 'Phase 4', 5: 'Phase 5', 6: 'Phase 6', 7: 'Phase 7', 8: 'Phase 8'} %}
+        {% set roh = states('sensor.wohnzimmer_kamin_phase_rohwert') %}
+        {% set t = states('sensor.wohnzimmer_kamin_abgastemperatur') | float(none) %}
+        {% if roh in ['unknown', 'unavailable'] %}
+        ## ❔ Keine Verbindung
+        Der Kamin meldet gerade keine Werte.
+        {% else %}
+        {% set p = roh | int %}
+        ## {{ '🔥' if t is not none and t >= 60 else '🪵' }} {{ namen.get(p, 'Phase ' ~ p) }}
+        {% if t is not none %}Abgas **{{ t | round(0) | int }} °C**{% endif %} · Stufe **{{ states('sensor.wohnzimmer_kamin_heizleistung') | int(0) }}** · Luft **{{ states('sensor.wohnzimmer_kamin_luftschieber') | int(0) }} %**
+        {% endif %}
+    - type: gauge
+      entity: sensor.wohnzimmer_kamin_abgastemperatur
+      name: Abgastemperatur
+      unit: °C
+      min: 0
+      max: 400
+      needle: true
+      grid_options:
+        columns: full
+        rows: 4
+      segments:
+      - from: 0
+        color: '#4f8fd6'
+      - from: 60
+        color: '#f0b429'
+      - from: 150
+        color: '#43a047'
+      - from: 300
+        color: '#e65100'
+      - from: 360
+        color: '#c62828'
+    - type: markdown
+      grid_options:
+        columns: full
+      text_only: true
+      content: <ha-alert alert-type="warning" title="Kamintür offen">Die Tür ist geöffnet.</ha-alert>
+      visibility:
+      - condition: state
+        entity: binary_sensor.wohnzimmer_kamin_kamintur
+        state: 'on'
+    - type: markdown
+      grid_options:
+        columns: full
+      text_only: true
+      content: <ha-alert alert-type="error" title="Keine Bluetooth-Verbindung">Der ESP ist nicht mit dem Kamin verbunden, die Werte sind nicht aktuell.</ha-alert>
+      visibility:
+      - condition: state
+        entity: switch.wohnzimmer_kamin_kamin_bluetooth_verbunden
+        state_not: 'on'
+  - type: grid
+    cards:
+    - type: heading
+      heading: Steuerung
+      icon: mdi:tune-variant
+      heading_style: title
+    - type: tile
+      entity: number.wohnzimmer_kamin_heizleistung_einstellen
+      name: Heizleistung
+      icon: mdi:fire-circle
+      color: deep-orange
+      vertical: false
+      grid_options:
+        columns: full
+        rows: 2
+      features:
+      - type: numeric-input
+        style: buttons
+      features_position: bottom
+    - type: tile
+      entity: switch.wohnzimmer_kamin_luftschieber_automatik
+      name: Luftschieber Automatik
+      icon: mdi:auto-mode
+      color: green
+      grid_options:
+        columns: full
+    - type: tile
+      entity: number.wohnzimmer_kamin_luftschieber_manuell_setzen
+      name: Luftschieber von Hand
+      icon: mdi:valve
+      color: amber
+      grid_options:
+        columns: full
+        rows: 2
+      features:
+      - type: numeric-input
+        style: slider
+      features_position: bottom
+      visibility:
+      - condition: state
+        entity: switch.wohnzimmer_kamin_luftschieber_automatik
+        state: 'off'
+    - type: tile
+      entity: sensor.wohnzimmer_kamin_luftschieber
+      name: Luftschieber
+      icon: mdi:valve-open
+      color: amber
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: binary_sensor.wohnzimmer_kamin_luftschieber_manuell
+      name: Manuell aktiv
+      icon: mdi:hand-back-right
+      color: orange
+      grid_options:
+        columns: 6
+  - type: grid
+    column_span: 1
+    cards:
+    - type: heading
+      heading: Verlauf
+      icon: mdi:chart-line
+      heading_style: title
+    - type: history-graph
+      title: Abgastemperatur
+      hours_to_show: 12
+      grid_options:
+        columns: full
+        rows: 5
+      entities:
+      - entity: sensor.wohnzimmer_kamin_abgastemperatur
+        name: Abgas
+    - type: history-graph
+      title: Luftschieber
+      hours_to_show: 12
+      grid_options:
+        columns: full
+        rows: 4
+      entities:
+      - entity: sensor.wohnzimmer_kamin_luftschieber
+        name: Luftschieber
+    - type: history-graph
+      title: Phase & Tür
+      hours_to_show: 12
+      grid_options:
+        columns: full
+        rows: 3
+      entities:
+      - entity: sensor.wohnzimmer_kamin_phase_rohwert
+        name: Phase
+      - entity: binary_sensor.wohnzimmer_kamin_kamintur
+        name: Tür
+  - type: grid
+    column_span: 3
+    cards:
+    - type: heading
+      heading: Diagnose
+      icon: mdi:stethoscope
+      heading_style: subtitle
+    - type: tile
+      entity: sensor.wohnzimmer_kamin_phase_rohwert
+      name: Phase (Rohwert)
+      icon: mdi:numeric
+      grid_options:
+        columns: 3
+    - type: tile
+      entity: sensor.wohnzimmer_kamin_raumtemperatur
+      name: Raumtemperatur (?)
+      grid_options:
+        columns: 3
+    - type: tile
+      entity: sensor.wohnzimmer_kamin_register_1e82
+      name: Register 1E82
+      icon: mdi:memory
+      grid_options:
+        columns: 3
+    - type: tile
+      entity: sensor.wohnzimmer_kamin_register_1d98
+      name: Register 1D98
+      icon: mdi:memory
+      grid_options:
+        columns: 3
