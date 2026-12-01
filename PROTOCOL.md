@@ -56,15 +56,15 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 | 0x1DEC | Air damper mode | 0 = automatic, 1 = manual | R/W |
 | 0x1E7C | Door contact | 1 = open, 0 = closed | R |
 | 0x1CCE | Constant | always 1234 – useful as a sanity check | R |
+| 0x1E82 | Burn phase | 0–4, see below | R |
 
 ### Suspected / unclear
 
 | Address | Observed | Guess |
 |---|---|---|
-| 0x1CD4 | 3 | Burn phase |
+| 0x1CD4 | always 3 (cold and burning, several days) | not the burn phase; mode/config? |
 | 0x1EA2 | 23 | Room temperature |
-| 0x1E82 | 3 → 2 → 1 | State/counter in the reloading sequence (drops when the door is opened) |
-| 0x1D98 | 43–45 | ? |
+| 0x1D98 | 25 → 45, rises slowly during a burn, lags flue gas | a slow temperature (housing/storage mass?) |
 | 0x1EF2 | −25 | ? |
 | 0x1EF4 | 2519 | ? (operating hours/motor runtime?) |
 | 0x1D4E | 7 | ? |
@@ -72,6 +72,22 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 | 0x1E2A, 0x1E8C, 0x1CDA–0x1CDE, 0x1F10 | 0 | ? |
 | 0x1D76 | 2 | ? |
 | 0x1E22 | 4 | ? (single query on connect) |
+
+### Burn phase 0x1E82
+
+Observed on 2026-12-01 (one full burn with one reload), against door, flue gas and air damper (automatic mode):
+
+| Value | When | Air damper (auto) |
+|---|---|---|
+| 0 | cold / off | – |
+| 1 | door opened (lighting or reloading); stays ~1 min after the door closes | 100 % |
+| 2 | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
+| 3 | flue gas falling after the peak (~214 °C) | 64 % |
+| 4 | burn-out / embers, flue gas falling further | 15 % |
+
+Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
+changes to the minute, so the controller clearly drives the damper from this value. The phase names
+are still open.
 
 ### On connect
 
