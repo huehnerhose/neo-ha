@@ -166,7 +166,7 @@ views:
       heading_style: title
     - type: history-graph
       title: Abgastemperatur
-      hours_to_show: 12
+      hours_to_show: 5
       grid_options:
         columns: full
         rows: 5
@@ -175,7 +175,7 @@ views:
         name: Abgas
     - type: history-graph
       title: Luftschieber
-      hours_to_show: 12
+      hours_to_show: 5
       grid_options:
         columns: full
         rows: 4
@@ -184,7 +184,7 @@ views:
         name: Luftschieber
     - type: history-graph
       title: Phase & Tür
-      hours_to_show: 12
+      hours_to_show: 5
       grid_options:
         columns: full
         rows: 3

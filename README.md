@@ -67,7 +67,7 @@ The controller only allows **one** Bluetooth connection. Turning off the
 ## Home Assistant dashboard
 
 `homeassistant/dashboard-kamin.yaml` is a ready-made dashboard (sections view, built-in cards only,
-no HACS needed): current phase and flue gas temperature with a gauge, the controls, 12-hour history
+no HACS needed): current phase and flue gas temperature with a gauge, the controls, 5-hour history
 graphs and a diagnostics row. It expects the German entity names with the device in the area
 "Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
 
