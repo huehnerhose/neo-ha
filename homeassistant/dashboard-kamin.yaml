@@ -60,7 +60,9 @@ views:
         Der Kamin meldet gerade keine Werte.
         {% else %}
         {% set p = roh | int %}
-        ## {{ '🔥' if t is not none and t >= 60 else '🪵' }} {{ namen.get(p, 'Phase ' ~ p) }}
+        {# Manual air: the stove reports phase 0 for ~3 min, then returns to automatic (phase 2) #}
+        {% set manuell = is_state('binary_sensor.wohnzimmer_kamin_luftschieber_manuell', 'on') %}
+        ## {{ '🔥' if t is not none and t >= 60 else '🪵' }} {{ 'Manuelle Luft' if manuell and p == 0 else namen.get(p, 'Phase ' ~ p) }}
         {% if t is not none %}Abgas **{{ t | round(0) | int }} °C**{% endif %} · Stufe **{{ states('sensor.wohnzimmer_kamin_heizleistung') | int(0) }}** · Luft **{{ states('sensor.wohnzimmer_kamin_luftschieber') | int(0) }} %**
         {% endif %}
     - type: gauge
