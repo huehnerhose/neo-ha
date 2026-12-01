@@ -1,0 +1,55 @@
+# Alarm: fireplace door open for more than 1 minute while the fire burns.
+# Home Assistant → Settings → Automations → Create → ⋮ → Edit in YAML → paste.
+# Replace notify.mobile_app_YOUR_PHONE with your own mobile app notify action.
+# "Fire burns" = flue gas (Abgas) above 60 °C. Repeats every minute until the
+# door is closed (at most 10 times), then clears the notification.
+alias: "Kamin: Tür offen bei Feuer → Alarm"
+description: >-
+  Alarm aufs Handy, wenn die Kamintür länger als 1 Minute offen ist und das
+  Feuer brennt (Abgastemperatur > 60 °C).
+mode: single
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.wohnzimmer_kamin_kamintur
+    to: "on"
+    for:
+      minutes: 1
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.wohnzimmer_kamin_abgastemperatur
+    above: 60
+actions:
+  - repeat:
+      while:
+        - condition: state
+          entity_id: binary_sensor.wohnzimmer_kamin_kamintur
+          state: "on"
+        - condition: template
+          value_template: "{{ repeat.index <= 10 }}"
+      sequence:
+        - action: notify.mobile_app_YOUR_PHONE
+          data:
+            title: "🔥 Kamintür offen!"
+            message: >-
+              Die Kamintür ist seit
+              {{ ((now() - states.binary_sensor.wohnzimmer_kamin_kamintur.last_changed).total_seconds() / 60) | round(0) | int }}
+              min offen, Abgas {{ states('sensor.wohnzimmer_kamin_abgastemperatur') | round(0) }} °C.
+            data:
+              tag: kamin_tuer_offen
+              push:            # iOS: critical alert, rings even in silent mode
+                sound:
+                  name: default
+                  critical: 1
+                  volume: 1.0
+        - wait_for_trigger:
+            - trigger: state
+              entity_id: binary_sensor.wohnzimmer_kamin_kamintur
+              to: "off"
+          timeout:
+            minutes: 1
+          continue_on_timeout: true
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      message: clear_notification
+      data:
+        tag: kamin_tuer_offen
