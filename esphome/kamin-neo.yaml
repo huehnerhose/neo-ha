@@ -96,6 +96,13 @@ globals:
   - id: block
     type: int
     initial_value: '0'
+  # Set by fff2_raw once the response for the current block passed the marker check
+  - id: block_ok
+    type: bool
+    initial_value: 'false'
+  - id: read_tries
+    type: int
+    initial_value: '0'
 
 # Raw read of FFF2; distributes the values according to the current block
 sensor:
@@ -112,18 +119,29 @@ sensor:
       int16_t v[5];
       for (int i = 0; i < 5; i++) v[i] = (int16_t)(x[2*i] | (x[2*i+1] << 8));
       ESP_LOGD("neo", "Block %d: %d %d %d %d %d", id(block), v[0], v[1], v[2], v[3], v[4]);
-      switch (id(block)) {
+      // Each block asks for 0x1CCE (always 1234) at a DIFFERENT position (0, 1, 2).
+      // If FFF2 still holds the previous block's answer, the marker is not where we
+      // expect it -> drop the read and let poll_stove read again. Without this, block 2
+      // sometimes decoded block 1's 0x1D4E (= 7) as flue gas temperature.
+      static const int marker_pos[3] = {0, 1, 2};
+      int b = id(block);
+      if (b < 0 || b > 2) return NAN;
+      if (v[marker_pos[b]] != 1234) {
+        ESP_LOGW("neo", "Block %d: stale/foreign response (marker missing), retrying", b);
+        return NAN;
+      }
+      id(block_ok) = true;
+      switch (b) {
         case 0:  // 1CCE 1E62 1CD4 1EF2 1D98
-          if (v[0] != 1234) return NAN;   // sanity check: 0x1CCE is always 1234
           id(air_damper).publish_state(v[1]);
           id(phase).publish_state(v[2]);
           id(reg_1d98).publish_state(v[4]);
           break;
-        case 1:  // 1E2A 1D4E 1E64 1CBE 1E82
+        case 1:  // 1E2A 1CCE 1E64 1CBE 1E82
           id(heating_power).publish_state(v[3]);
           id(reg_1e82).publish_state(v[4]);
           break;
-        case 2:  // 1EA2 1D96 1E8C 1DEC 1E7C
+        case 2:  // 1EA2 1D96 1CCE 1DEC 1E7C
           id(room_temp).publish_state(v[0]);
           id(flue_gas_temp).publish_state(v[1]);
           id(damper_manual).publish_state(v[3] == 1);
@@ -234,34 +252,58 @@ script:
     then:
       - script.wait: write_reg
       - globals.set: { id: block, value: '0' }
+      - globals.set: { id: block_ok, value: 'false' }
+      - globals.set: { id: read_tries, value: '0' }
       - ble_client.ble_write:
           id: neo
           service_uuid: 'fff0'
           characteristic_uuid: 'fff1'
           value: [0xCE, 0x1C, 0x62, 0x1E, 0xD4, 0x1C, 0xF2, 0x1E, 0x98, 0x1D]
-      - delay: 1500ms
-      - component.update: fff2_raw
-      - delay: 700ms
+      - delay: 1200ms
+      # Read until the answer belongs to this block (max. 5 tries)
+      - while:
+          condition:
+            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
+          then:
+            - lambda: 'id(read_tries) += 1;'
+            - component.update: fff2_raw
+            - delay: 500ms
 
       - globals.set: { id: block, value: '1' }
+      - globals.set: { id: block_ok, value: 'false' }
+      - globals.set: { id: read_tries, value: '0' }
       - ble_client.ble_write:
           id: neo
           service_uuid: 'fff0'
           characteristic_uuid: 'fff1'
-          value: [0x2A, 0x1E, 0x4E, 0x1D, 0x64, 0x1E, 0xBE, 0x1C, 0x82, 0x1E]
-      - delay: 1500ms
-      - component.update: fff2_raw
-      - delay: 700ms
+          value: [0x2A, 0x1E, 0xCE, 0x1C, 0x64, 0x1E, 0xBE, 0x1C, 0x82, 0x1E]
+      - delay: 1200ms
+      # Read until the answer belongs to this block (max. 5 tries)
+      - while:
+          condition:
+            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
+          then:
+            - lambda: 'id(read_tries) += 1;'
+            - component.update: fff2_raw
+            - delay: 500ms
 
       - globals.set: { id: block, value: '2' }
+      - globals.set: { id: block_ok, value: 'false' }
+      - globals.set: { id: read_tries, value: '0' }
       - ble_client.ble_write:
           id: neo
           service_uuid: 'fff0'
           characteristic_uuid: 'fff1'
-          value: [0xA2, 0x1E, 0x96, 0x1D, 0x8C, 0x1E, 0xEC, 0x1D, 0x7C, 0x1E]
-      - delay: 1500ms
-      - component.update: fff2_raw
-      - delay: 700ms
+          value: [0xA2, 0x1E, 0x96, 0x1D, 0xCE, 0x1C, 0xEC, 0x1D, 0x7C, 0x1E]
+      - delay: 1200ms
+      # Read until the answer belongs to this block (max. 5 tries)
+      - while:
+          condition:
+            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
+          then:
+            - lambda: 'id(read_tries) += 1;'
+            - component.update: fff2_raw
+            - delay: 500ms
       - globals.set: { id: block, value: '-1' }
 
 # ---------------- Controls ----------------

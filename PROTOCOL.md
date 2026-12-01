@@ -36,6 +36,10 @@ The app only subscribes to the Service Changed indication (handle 0x0F ← `02 0
 If you read too early, FFF2 still contains (parts of) the previous response. Robust approach: keep reading
 until the content has changed **and** two consecutive reads are identical.
 
+The ESPHome config instead puts the constant 0x1CCE (= 1234) into every block at a different position and
+re-reads until the marker shows up where it is expected. Seen in practice: block C read too early returned
+block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
+
 **Write**
 1. FFF1 ← target address (2 bytes are enough; the app sometimes sends a list of 5, only the first address counts)
 2. FFF2 ← value as int16 LE
