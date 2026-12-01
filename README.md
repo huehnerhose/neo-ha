@@ -12,6 +12,7 @@ the characteristics FFF1 (addresses) and FFF2 (values). The link must be encrypt
 | `esphome/kamin-neo.yaml` | ESPHome configuration for an ESP32 next to the fireplace → Home Assistant |
 | `esphome/lang/en.yaml`, `esphome/lang/de.yaml` | entity names in English / German |
 | `homeassistant/dashboard-kamin.yaml` | Home Assistant dashboard for the fireplace (German entity names) |
+| `homeassistant/automation-kamin-tuer-alarm.yaml` | Automation: phone alarm when the door stays open while the fire burns |
 | `tools/neo_read.py` | Python script (bleak) that reads the registers periodically – read only |
 | `tools/pklg_dump.py` | converts PacketLogger traces into readable ATT traffic |
 | `captures/` | your own PacketLogger captures (not in the repo, see `.gitignore`) |
@@ -74,6 +75,14 @@ graphs and a diagnostics row. It expects the German entity names with the device
 Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
 Phase names are placeholders ("Phase N") until the meaning of each raw value is known; edit the
 `namen` map in the first markdown card.
+
+### Door alarm
+
+`homeassistant/automation-kamin-tuer-alarm.yaml` sends a phone alarm when the fireplace door is open
+for more than 1 minute while the fire burns (flue gas above 60 °C), repeating every minute until the
+door is closed. Create a new automation, switch to YAML, paste the file and set your own
+`notify.mobile_app_…` action. The iOS critical-alert sound needs critical alerts allowed for the
+Home Assistant app.
 
 ## Python script
 
