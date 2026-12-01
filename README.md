@@ -48,8 +48,8 @@ and newly added entities get entity IDs based on the new names.
 | Air damper | Luftschieber | sensor (%) |
 | Heating power | Heizleistung | sensor (1–3) |
 | Room temperature (?) | Raumtemperatur (?) | sensor (°C), unconfirmed |
-| Phase (raw value) | Phase (Rohwert) | sensor, unconfirmed |
-| Register 1E82 / 1D98 | Register 1E82 / 1D98 | sensor, raw value |
+| Phase (raw value) | Phase (Rohwert) | sensor, register 0x1CD4 (always 3, not the burn phase) |
+| Register 1E82 / 1D98 | Register 1E82 / 1D98 | sensor; 1E82 is the burn phase 0–4 (see PROTOCOL.md), 1D98 raw value |
 | Air damper manual | Luftschieber manuell | binary sensor |
 | Fireplace door | Kamintür | binary sensor (door) |
 | Set heating power | Heizleistung einstellen | number (1–3) |
@@ -73,8 +73,8 @@ graphs and a diagnostics row. It expects the German entity names with the device
 "Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
 
 Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
-Phase names are placeholders ("Phase N") until the meaning of each raw value is known; edit the
-`namen` map in the first markdown card.
+The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachlegen or Ausglühen; the names are in
+the `namen` map in the first markdown card.
 
 ### Door alarm
 
