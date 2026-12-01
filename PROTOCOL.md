@@ -77,17 +77,16 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 
 Observed on 2026-12-01 (one full burn with one reload), against door, flue gas and air damper (automatic mode):
 
-| Value | When | Air damper (auto) |
-|---|---|---|
-| 0 | cold / off | – |
-| 1 | door opened (lighting or reloading); stays ~1 min after the door closes | 100 % |
-| 2 | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
-| 3 | flue gas falling after the peak (~214 °C) | 64 % |
-| 4 | burn-out / embers, flue gas falling further | 15 % |
+| Value | Name (de) | When | Air damper (auto) |
+|---|---|---|---|
+| 0 | Aus | cold / off | – |
+| 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes | 100 % |
+| 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
+| 3 | Nachlegen | flue gas falling after the peak (~214 °C): time to reload | 64 % |
+| 4 | Ausglühen | burn-out / embers, flue gas falling further | 15 % |
 
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
-changes to the minute, so the controller clearly drives the damper from this value. The phase names
-are still open.
+changes to the minute, so the controller clearly drives the damper from this value.
 
 ### On connect
 

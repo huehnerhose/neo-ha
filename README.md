@@ -73,8 +73,8 @@ graphs and a diagnostics row. It expects the German entity names with the device
 "Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
 
 Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
-Phase names are placeholders ("Phase N") until the meaning of each raw value is known; edit the
-`namen` map in the first markdown card.
+The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachlegen or Ausglühen; the names are in
+the `namen` map in the first markdown card.
 
 ### Door alarm
 

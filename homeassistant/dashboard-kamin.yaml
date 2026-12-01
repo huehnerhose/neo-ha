@@ -7,7 +7,7 @@
 # Edit -> three-dot menu -> Raw configuration editor, and paste this file.
 #
 # The burn phase comes from register 0x1E82 (entity ..._register_1e82, see PROTOCOL.md).
-# Phase names are placeholders ("Phase N"); edit the `namen` map in the first markdown card.
+# Phase names (Aus, Zünden, Abbrand, Nachlegen, Ausglühen) are in the `namen` map in the first markdown card.
 # The gauge segments (60 / 150 / 300 / 360 °C) are estimates.
 
 title: Kamin
@@ -51,8 +51,8 @@ views:
       grid_options:
         columns: full
       content: |-
-        {# Phase names: edit this map once the real names are known #}
-        {% set namen = {0: 'Phase 0', 1: 'Phase 1', 2: 'Phase 2', 3: 'Phase 3', 4: 'Phase 4', 5: 'Phase 5', 6: 'Phase 6', 7: 'Phase 7', 8: 'Phase 8'} %}
+        {# Burn phase names (register 0x1E82) #}
+        {% set namen = {0: 'Aus', 1: 'Zünden', 2: 'Abbrand', 3: 'Nachlegen', 4: 'Ausglühen'} %}
         {% set roh = states('sensor.wohnzimmer_kamin_register_1e82') %}
         {% set t = states('sensor.wohnzimmer_kamin_abgastemperatur') | float(none) %}
         {% if roh in ['unknown', 'unavailable'] %}
