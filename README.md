@@ -47,9 +47,10 @@ and newly added entities get entity IDs based on the new names.
 | Flue gas temperature | Abgastemperatur | sensor (°C) |
 | Air damper | Luftschieber | sensor (%) |
 | Heating power | Heizleistung | sensor (1–3) |
-| Room temperature (?) | Raumtemperatur (?) | sensor (°C), unconfirmed |
+| Register 1EA2 | Register 1EA2 | sensor (°C), register 0x1EA2 (always 23, likely a constant) |
 | Phase (raw value) | Phase (Rohwert) | sensor, register 0x1CD4 (always 3, not the burn phase) |
-| Register 1E82 / 1D98 | Register 1E82 / 1D98 | sensor; 1E82 is the burn phase 0–4 (see PROTOCOL.md), 1D98 raw value |
+| Register 1E82 | Register 1E82 | sensor; burn phase (see PROTOCOL.md) |
+| Room temperature (1D98) | Raumtemperatur (1D98) | sensor (°C), register 0x1D98, slow temperature (~25–45 °C) |
 | Air damper manual | Luftschieber manuell | binary sensor |
 | Fireplace door | Kamintür | binary sensor (door) |
 | Set heating power | Heizleistung einstellen | number (1–3) |

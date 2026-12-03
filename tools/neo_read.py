@@ -28,7 +28,8 @@ NAMES = {
     0x1D96: "flue_gas_temp",
     0x1CBE: "heating_power",
     0x1CD4: "phase?",
-    0x1EA2: "room_temp?",
+    0x1EA2: "const_23?",
+    0x1D98: "room_temp",
 }
 
 DELAY = 0.6   # seconds between request (FFF1) and response (FFF2)

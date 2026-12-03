@@ -63,8 +63,8 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 | Address | Observed | Guess |
 |---|---|---|
 | 0x1CD4 | always 3 (cold and burning, several days) | not the burn phase; mode/config? |
-| 0x1EA2 | 23 | Room temperature |
-| 0x1D98 | 25 → 45, rises slowly during a burn, lags flue gas | a slow temperature (housing/storage mass?) |
+| 0x1EA2 | always 23 | constant, not a measurement (the app shows no room temperature) |
+| 0x1D98 | 25 → 45, rises slowly during a burn, lags flue gas | named "room temperature"; a slow sensor, not the intake air (no drop when the damper opens on a cold stove) |
 | 0x1EF2 | −25 | ? |
 | 0x1EF4 | 2519 | ? (operating hours/motor runtime?) |
 | 0x1D4E | 7 | ? |
