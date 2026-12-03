@@ -84,6 +84,7 @@ Observed on 2026-12-01 (one full burn with one reload), against door, flue gas a
 | 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
 | 3 | Nachlegen | flue gas falling after the peak (~214 °C): time to reload | 64 % |
 | 4 | Ausglühen | burn-out / embers, flue gas falling further | 15 % |
+| 8 | Ausglühen | late burn-out, seen 2026-12-02 ~22:30 at ~82 °C flue gas (5–7 not seen yet) | 5 % |
 
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
 changes to the minute, so the controller clearly drives the damper from this value.

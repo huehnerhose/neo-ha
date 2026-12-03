@@ -52,7 +52,7 @@ views:
         columns: full
       content: |-
         {# Burn phase names (register 0x1E82) #}
-        {% set namen = {0: 'Aus', 1: 'Zünden', 2: 'Abbrand', 3: 'Nachlegen', 4: 'Ausglühen'} %}
+        {% set namen = {0: 'Aus', 1: 'Zünden', 2: 'Abbrand', 3: 'Nachlegen', 4: 'Ausglühen', 8: 'Ausglühen'} %}
         {% set roh = states('sensor.wohnzimmer_kamin_register_1e82') %}
         {% set t = states('sensor.wohnzimmer_kamin_abgastemperatur') | float(none) %}
         {% if roh in ['unknown', 'unavailable'] %}
