@@ -34,7 +34,7 @@ views:
     show_icon: true
     color: blue
   - type: entity
-    entity: sensor.wohnzimmer_kamin_raumtemperatur
+    entity: sensor.wohnzimmer_kamin_raumtemperatur_1d98
     show_name: true
     name: Raum
     show_state: true
@@ -210,8 +210,9 @@ views:
       grid_options:
         columns: 3
     - type: tile
-      entity: sensor.wohnzimmer_kamin_raumtemperatur
-      name: Raumtemperatur (?)
+      entity: sensor.wohnzimmer_kamin_register_1ea2
+      name: Register 1EA2
+      icon: mdi:memory
       grid_options:
         columns: 3
     - type: tile
@@ -220,9 +221,11 @@ views:
       icon: mdi:numeric
       grid_options:
         columns: 3
-    - type: tile
-      entity: sensor.wohnzimmer_kamin_register_1d98
-      name: Register 1D98
-      icon: mdi:memory
+    - type: history-graph
+      title: Raumtemperatur (1D98)
+      hours_to_show: 24
+      entities:
+      - entity: sensor.wohnzimmer_kamin_raumtemperatur_1d98
+        name: Raumtemperatur (1D98)
       grid_options:
-        columns: 3
+        columns: full

@@ -180,6 +180,9 @@ sensor:
   - platform: template
     id: reg_1d98
     name: "${name_reg_1d98}"
+    unit_of_measurement: "°C"
+    device_class: temperature
+    state_class: measurement
 
 binary_sensor:
   - platform: template
