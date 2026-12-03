@@ -57,6 +57,7 @@ and newly added entities get entity IDs based on the new names.
 | Set air damper manually | Luftschieber manuell setzen | number (0–100 %) |
 | Air damper automatic | Luftschieber Automatik | switch |
 | Fireplace Bluetooth connected | Kamin Bluetooth verbunden | switch |
+| Register 1EF2, 1E2A, … (18) | Register 1EF2, 1E2A, … | diagnostic sensors: raw values of the registers the app reads whose meaning is unknown (see PROTOCOL.md); the extra ones are read every ~60 s |
 
 To add another language, copy `lang/en.yaml`, translate the values and include the new file.
 
@@ -76,7 +77,7 @@ graphs and a diagnostics row. It expects the German entity names with the device
 "Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
 
 Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
-The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachlegen or Ausglühen; the names are in
+The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachgelegt / Anfeuern or Ausglühen; the names are in
 the `namen` map in the first markdown card.
 
 ### Door alarm

@@ -14,3 +14,5 @@ substitutions:
   name_damper_auto: "Air damper automatic"
   name_set_heating_power: "Set heating power"
   name_set_damper_manual: "Set air damper manually"
+  # Prefix for raw registers of unknown meaning, e.g. "Register 1EF2"
+  name_register: "Register"

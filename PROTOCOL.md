@@ -56,9 +56,11 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 | 0x1DEC | Air damper mode | 0 = automatic, 1 = manual | R/W |
 | 0x1E7C | Door contact | 1 = open, 0 = closed | R |
 | 0x1CCE | Constant | always 1234 – useful as a sanity check | R |
-| 0x1E82 | Burn phase | 0–4, see below | R |
+| 0x1E82 | Burn phase | 0–5, 8, see below | R |
 
 ### Suspected / unclear
+
+All of these are exposed by the ESPHome config as raw diagnostic sensors ("Register XXXX") so their history can be checked, e.g. for an alarm flag.
 
 | Address | Observed | Guess |
 |---|---|---|
@@ -75,16 +77,17 @@ block B's answer, so 0x1D4E (= 7) ended up as flue gas temperature.
 
 ### Burn phase 0x1E82
 
-Observed on 2026-12-01 (one full burn with one reload), against door, flue gas and air damper (automatic mode):
+Observed on 2026-12-01 (one full burn with one reload), refined with the burns of 2026-12-02 and 2026-12-03, against door, flue gas and air damper (automatic mode):
 
 | Value | Name (de) | When | Air damper (auto) |
 |---|---|---|---|
-| 0 | Aus | cold / off | – |
-| 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes | 100 % |
+| 0 | Aus | cold / off (from ~50 °C flue gas downwards); also while the air damper is in manual mode | – |
+| 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes, on a cold start until the flue gas reaches ~50 °C | 100 % |
 | 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
-| 3 | Nachlegen | flue gas falling after the peak (~214 °C): time to reload | 64 % |
-| 4 | Ausglühen | burn-out / embers, flue gas falling further | 15 % |
-| 8 | Ausglühen | late burn-out, seen 2026-12-02 ~22:30 at ~82 °C flue gas (5–7 not seen yet) | 5 % |
+| 3 | Nachgelegt / Anfeuern | flue gas has fallen 12–25 K from its peak; always lasts exactly 5 min, then 4. No reload was ever seen during this phase, so it is the likely moment of the app's reload alarm (beep) – unconfirmed | 64–69 % (lower if already lower) |
+| 4 | Ausglühen | burn-out / embers, flue gas falling further. After 40 min the stove moves on to 5 or 8 | 15 % |
+| 5 | – | seen once (2026-12-02 21:42, automatic mode, door closed, flue gas 112 °C): 4 min air boost, flue gas rose to 121 °C, then 3 → 4 | 100 % |
+| 8 | Ausglühen | late burn-out after 40 min in 4 (2026-12-02 22:31, flue gas 87 °C); back to 0 at ~50 °C flue gas | 5 % |
 
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
 changes to the minute, so the controller clearly drives the damper from this value.

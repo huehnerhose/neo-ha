@@ -103,6 +103,10 @@ globals:
   - id: read_tries
     type: int
     initial_value: '0'
+  # Extra block (3..6) read in this cycle; one of them per cycle, so each is read every ~60 s
+  - id: extra_block
+    type: int
+    initial_value: '3'
 
 # Raw read of FFF2; distributes the values according to the current block
 sensor:
@@ -119,13 +123,14 @@ sensor:
       int16_t v[5];
       for (int i = 0; i < 5; i++) v[i] = (int16_t)(x[2*i] | (x[2*i+1] << 8));
       ESP_LOGD("neo", "Block %d: %d %d %d %d %d", id(block), v[0], v[1], v[2], v[3], v[4]);
-      // Each block asks for 0x1CCE (always 1234) at a DIFFERENT position (0, 1, 2).
-      // If FFF2 still holds the previous block's answer, the marker is not where we
-      // expect it -> drop the read and let poll_stove read again. Without this, block 2
+      // Each block asks for 0x1CCE (always 1234) at a DIFFERENT position than the blocks
+      // read right before and after it (the extra blocks 3..6 sit between 2 and 0). If FFF2 still holds the previous block's answer, the marker is not where
+      // we expect it -> drop the read and let poll_stove read again. Without this, block 2
       // sometimes decoded block 1's 0x1D4E (= 7) as flue gas temperature.
-      static const int marker_pos[3] = {0, 1, 2};
+      // Address lists: see neo_blocks in poll_stove.
+      static const int marker_pos[7] = {0, 1, 2, 3, 4, 1, 3};
       int b = id(block);
-      if (b < 0 || b > 2) return NAN;
+      if (b < 0 || b > 6) return NAN;
       if (v[marker_pos[b]] != 1234) {
         ESP_LOGW("neo", "Block %d: stale/foreign response (marker missing), retrying", b);
         return NAN;
@@ -135,9 +140,12 @@ sensor:
         case 0:  // 1CCE 1E62 1CD4 1EF2 1D98
           id(air_damper).publish_state(v[1]);
           id(phase).publish_state(v[2]);
+          id(reg_1ef2).publish_state(v[3]);
           id(reg_1d98).publish_state(v[4]);
           break;
         case 1:  // 1E2A 1CCE 1E64 1CBE 1E82
+          id(reg_1e2a).publish_state(v[0]);
+          id(reg_1e64).publish_state(v[2]);
           id(heating_power).publish_state(v[3]);
           id(reg_1e82).publish_state(v[4]);
           break;
@@ -146,6 +154,30 @@ sensor:
           id(flue_gas_temp).publish_state(v[1]);
           id(damper_manual).publish_state(v[3] == 1);
           id(door).publish_state(v[4] == 1);
+          break;
+        // Extra blocks: registers the app reads whose meaning is still unknown
+        case 3:  // 1CDA 1CDC 1CDE 1CCE 1F10
+          id(reg_1cda).publish_state(v[0]);
+          id(reg_1cdc).publish_state(v[1]);
+          id(reg_1cde).publish_state(v[2]);
+          id(reg_1f10).publish_state(v[4]);
+          break;
+        case 4:  // 1E8C 1D4E 1D76 1EF4 1CCE
+          id(reg_1e8c).publish_state(v[0]);
+          id(reg_1d4e).publish_state(v[1]);
+          id(reg_1d76).publish_state(v[2]);
+          id(reg_1ef4).publish_state(v[3]);
+          break;
+        case 5:  // 1EF6 1CCE 1E22 1E46 1ED6
+          id(reg_1ef6).publish_state(v[0]);
+          id(reg_1e22).publish_state(v[2]);
+          id(reg_1e46).publish_state(v[3]);
+          id(reg_1ed6).publish_state(v[4]);
+          break;
+        case 6:  // 1ED8 1E4A 1E4C 1CCE 1E8C
+          id(reg_1ed8).publish_state(v[0]);
+          id(reg_1e4a).publish_state(v[1]);
+          id(reg_1e4c).publish_state(v[2]);
           break;
       }
       return v[0];
@@ -183,6 +215,117 @@ sensor:
     unit_of_measurement: "°C"
     device_class: temperature
     state_class: measurement
+
+  # Raw values of registers the app reads but whose meaning is unknown (see PROTOCOL.md).
+  # Recorded so their history can be compared with what the stove does (e.g. the reload beep).
+  - platform: template
+    id: reg_1ef2
+    name: "${name_register} 1EF2"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e2a
+    name: "${name_register} 1E2A"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e64
+    name: "${name_register} 1E64"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e8c
+    name: "${name_register} 1E8C"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1d4e
+    name: "${name_register} 1D4E"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1d76
+    name: "${name_register} 1D76"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1ef4
+    name: "${name_register} 1EF4"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1ef6
+    name: "${name_register} 1EF6"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1cda
+    name: "${name_register} 1CDA"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1cdc
+    name: "${name_register} 1CDC"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1cde
+    name: "${name_register} 1CDE"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1f10
+    name: "${name_register} 1F10"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e22
+    name: "${name_register} 1E22"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e46
+    name: "${name_register} 1E46"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e4a
+    name: "${name_register} 1E4A"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1e4c
+    name: "${name_register} 1E4C"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1ed6
+    name: "${name_register} 1ED6"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
+  - platform: template
+    id: reg_1ed8
+    name: "${name_register} 1ED8"
+    entity_category: diagnostic
+    state_class: measurement
+    accuracy_decimals: 0
 
 binary_sensor:
   - platform: template
@@ -254,60 +397,48 @@ script:
     mode: single
     then:
       - script.wait: write_reg
-      - globals.set: { id: block, value: '0' }
-      - globals.set: { id: block_ok, value: 'false' }
-      - globals.set: { id: read_tries, value: '0' }
-      - ble_client.ble_write:
-          id: neo
-          service_uuid: 'fff0'
-          characteristic_uuid: 'fff1'
-          value: [0xCE, 0x1C, 0x62, 0x1E, 0xD4, 0x1C, 0xF2, 0x1E, 0x98, 0x1D]
-      - delay: 1200ms
-      # Read until the answer belongs to this block (max. 5 tries)
-      - while:
-          condition:
-            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
+      # Blocks 0-2 every cycle, plus one extra block (3..6) in rotation
+      - repeat:
+          count: 4
           then:
-            - lambda: 'id(read_tries) += 1;'
-            - component.update: fff2_raw
-            - delay: 500ms
-
-      - globals.set: { id: block, value: '1' }
-      - globals.set: { id: block_ok, value: 'false' }
-      - globals.set: { id: read_tries, value: '0' }
-      - ble_client.ble_write:
-          id: neo
-          service_uuid: 'fff0'
-          characteristic_uuid: 'fff1'
-          value: [0x2A, 0x1E, 0xCE, 0x1C, 0x64, 0x1E, 0xBE, 0x1C, 0x82, 0x1E]
-      - delay: 1200ms
-      # Read until the answer belongs to this block (max. 5 tries)
-      - while:
-          condition:
-            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
-          then:
-            - lambda: 'id(read_tries) += 1;'
-            - component.update: fff2_raw
-            - delay: 500ms
-
-      - globals.set: { id: block, value: '2' }
-      - globals.set: { id: block_ok, value: 'false' }
-      - globals.set: { id: read_tries, value: '0' }
-      - ble_client.ble_write:
-          id: neo
-          service_uuid: 'fff0'
-          characteristic_uuid: 'fff1'
-          value: [0xA2, 0x1E, 0x96, 0x1D, 0xCE, 0x1C, 0xEC, 0x1D, 0x7C, 0x1E]
-      - delay: 1200ms
-      # Read until the answer belongs to this block (max. 5 tries)
-      - while:
-          condition:
-            lambda: 'return !id(block_ok) && id(read_tries) < 5;'
-          then:
-            - lambda: 'id(read_tries) += 1;'
-            - component.update: fff2_raw
-            - delay: 500ms
-      - globals.set: { id: block, value: '-1' }
+            - lambda: |-
+                id(block) = iteration < 3 ? iteration : id(extra_block);
+                id(block_ok) = false;
+                id(read_tries) = 0;
+            - ble_client.ble_write:
+                id: neo
+                service_uuid: 'fff0'
+                characteristic_uuid: 'fff1'
+                value: !lambda |-
+                  // 5 register addresses per block; 0x1CCE (= 1234) is the marker, at the
+                  // position given by marker_pos in fff2_raw
+                  static const uint16_t neo_blocks[7][5] = {
+                    {0x1CCE, 0x1E62, 0x1CD4, 0x1EF2, 0x1D98},
+                    {0x1E2A, 0x1CCE, 0x1E64, 0x1CBE, 0x1E82},
+                    {0x1EA2, 0x1D96, 0x1CCE, 0x1DEC, 0x1E7C},
+                    {0x1CDA, 0x1CDC, 0x1CDE, 0x1CCE, 0x1F10},
+                    {0x1E8C, 0x1D4E, 0x1D76, 0x1EF4, 0x1CCE},
+                    {0x1EF6, 0x1CCE, 0x1E22, 0x1E46, 0x1ED6},
+                    {0x1ED8, 0x1E4A, 0x1E4C, 0x1CCE, 0x1E8C},
+                  };
+                  std::vector<uint8_t> out;
+                  for (uint16_t a : neo_blocks[id(block)]) {
+                    out.push_back(a & 0xFF);
+                    out.push_back(a >> 8);
+                  }
+                  return out;
+            - delay: 1200ms
+            # Read until the answer belongs to this block (max. 5 tries)
+            - while:
+                condition:
+                  lambda: 'return !id(block_ok) && id(read_tries) < 5;'
+                then:
+                  - lambda: 'id(read_tries) += 1;'
+                  - component.update: fff2_raw
+                  - delay: 500ms
+      - lambda: |-
+          id(block) = -1;
+          id(extra_block) = id(extra_block) >= 6 ? 3 : id(extra_block) + 1;
 
 # ---------------- Controls ----------------
 # From PacketLogger traces:
