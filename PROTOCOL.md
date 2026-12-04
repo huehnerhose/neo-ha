@@ -71,9 +71,12 @@ All of these are exposed by the ESPHome config as raw diagnostic sensors ("Regis
 | 0x1EF4 | 2519 | ? (operating hours/motor runtime?) |
 | 0x1D4E | 7 | ? |
 | 0x1E64 | 1 | ? |
-| 0x1E2A | 0 when cold; 128 from lighting (2026-12-04 ~18:52) until the first reload alarm (19:30:22), then 0, also after the reload | status bits? bit 7 = first burn running. Not a beep flag: it stayed 0 at the second alarm |
-| 0x1E8C, 0x1CDA–0x1CDE | 0 | ? |
+| 0x1E2A | 0 when cold; 128 from lighting (2026-12-04 ~18:52) until the first reload alarm (19:30:22), then 0, also after the reload (19:28) | "lighting active": set only during the first burn after a cold start. Not a beep flag: it stayed 0 at the second alarm |
+| 0x1E8C | 0; 1 from ~10–75 s after the start of phase 3 until phase 4 starts or the door opens (2026-12-04 19:53, 20:37, 21:38). Stayed 0 in the phase 3 that follows phase 5 (22:26) | "reload alarm active" (likely). Read only every ~60 s, so a short phase 3 can be missed |
+| 0x1CDA–0x1CDE | 0 | ? |
 | 0x1F10 | 2 (also read in the version query on connect) | part of the version info? |
+
+All other registers in this table stayed constant over three burns (2026-12-02 to 2026-12-04): they look like configuration or identification values.
 | 0x1D76 | 2 | ? |
 | 0x1E22 | 4 | ? (single query on connect) |
 
@@ -84,12 +87,12 @@ Observed on 2026-12-01 (one full burn with one reload), refined with the burns o
 | Value | Name (de) | When | Air damper (auto) |
 |---|---|---|---|
 | 0 | Aus | cold / off (from ~50 °C flue gas downwards); also while the air damper is in manual mode | – |
-| 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes, on a cold start until the flue gas reaches ~50 °C | 100 % |
-| 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
-| 3 | Nachlegen | flue gas has fallen 12–25 K from its peak; always lasts exactly 5 min, then 4. **The stove beeps (reload alarm) when this phase starts**: confirmed twice on 2026-12-04 (19:30:22 and 19:52:51, to the second) | 64–69 % at heating power 3, 30–39 % at 2 |
-| 4 | Ausglühen | burn-out / embers, flue gas falling further. After 40 min the stove moves on to 5 or 8 | 15 % |
-| 5 | – | seen once (2026-12-02 21:42, automatic mode, door closed, flue gas 112 °C): 4 min air boost, flue gas rose to 121 °C, then 3 → 4 | 100 % |
-| 8 | Ausglühen | late burn-out after 40 min in 4 (2026-12-02 22:31, flue gas 87 °C); back to 0 at ~50 °C flue gas | 5 % |
+| 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes, on a cold start until the flue gas reaches ~50 °C. Also seen without a door event for very short openings (the door contact can miss them) | 100 % |
+| 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~272 °C); above ~250 °C the damper closes to 30–40 % | 100 %, 90 % near the peak |
+| 3 | Nachlegen | flue gas has fallen ~14 K (10–23 K, 9 of 9 cases) below its peak since the last door opening; always lasts exactly 5 min, then 4. Also follows phase 5 (then without the reload alarm flag 0x1E8C). **The stove beeps (reload alarm) when this phase starts**: confirmed twice on 2026-12-04 (19:30:22 and 19:52:51, to the second) | 64–69 % at heating power 3, 30–39 % at 2 |
+| 4 | Ausglühen | burn-out / embers, flue gas falling further. Exactly 40 min after phase 4 starts the stove moves on: to 5 if the flue gas is still above ~100 °C (seen at 102, 112, 153 °C), to 8 if it is lower (79, 87 °C) | 15 % |
+| 5 | Luftstoß | air boost after 40 min in 4 with flue gas still above ~100 °C (2026-12-02 21:42, 2026-12-03 22:32, 2026-12-04 22:23): 3.5 min at 100 %, flue gas rises ~10 K, then 3 (5 min) → 4, and the 40-min check starts again | 100 % |
+| 8 | Glut halten | embers only: after 40 min in 4 with flue gas below ~100 °C (2026-12-02 22:31 at 87 °C, 2026-12-03 23:20 at 79 °C); back to 0 at ~50 °C flue gas | 5 % |
 
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
 changes to the minute, so the controller clearly drives the damper from this value.

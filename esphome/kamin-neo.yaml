@@ -226,7 +226,7 @@ sensor:
     accuracy_decimals: 0
   - platform: template
     id: reg_1e2a
-    name: "${name_status_1e2a}"
+    name: "${name_lighting_1e2a}"
     entity_category: diagnostic
     state_class: measurement
     accuracy_decimals: 0
@@ -238,7 +238,7 @@ sensor:
     accuracy_decimals: 0
   - platform: template
     id: reg_1e8c
-    name: "${name_register} 1E8C"
+    name: "${name_reload_alarm_1e8c}"
     entity_category: diagnostic
     state_class: measurement
     accuracy_decimals: 0
