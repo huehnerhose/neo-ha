@@ -1,0 +1,35 @@
+# Reload alarm: phone notification when the stove asks for more wood.
+# Home Assistant → Settings → Automations → Create → ⋮ → Edit in YAML → paste.
+# Replace notify.mobile_app_YOUR_PHONE with your own mobile app notify action.
+# Burn phase 3 (register 0x1E82) starts exactly when the stove beeps for a reload
+# (confirmed 2026-12-04). The notification is cleared when the door is opened.
+alias: "Kamin: Nachlegen"
+description: >-
+  Nachricht aufs Handy, wenn der Kamin nachgelegt werden möchte (Phase 3, der
+  Kamin piept dann selbst auch).
+mode: single
+triggers:
+  - trigger: state
+    entity_id: sensor.wohnzimmer_kamin_register_1e82
+    to: "3.0"
+conditions: []
+actions:
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      title: "🪵 Kamin: Nachlegen"
+      message: >-
+        Zeit zum Nachlegen. Abgas {{ states('sensor.wohnzimmer_kamin_abgastemperatur') | round(0) | int }} °C.
+      data:
+        tag: kamin_nachlegen
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: binary_sensor.wohnzimmer_kamin_kamintur
+        to: "on"
+    timeout:
+      minutes: 60
+    continue_on_timeout: true
+  - action: notify.mobile_app_YOUR_PHONE
+    data:
+      message: clear_notification
+      data:
+        tag: kamin_nachlegen

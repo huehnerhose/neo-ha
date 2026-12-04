@@ -71,7 +71,9 @@ All of these are exposed by the ESPHome config as raw diagnostic sensors ("Regis
 | 0x1EF4 | 2519 | ? (operating hours/motor runtime?) |
 | 0x1D4E | 7 | ? |
 | 0x1E64 | 1 | ? |
-| 0x1E2A, 0x1E8C, 0x1CDA–0x1CDE, 0x1F10 | 0 | ? |
+| 0x1E2A | 0 when cold; 128 from lighting (2026-12-04 ~18:52) until the first reload alarm (19:30:22), then 0, also after the reload | status bits? bit 7 = first burn running. Not a beep flag: it stayed 0 at the second alarm |
+| 0x1E8C, 0x1CDA–0x1CDE | 0 | ? |
+| 0x1F10 | 2 (also read in the version query on connect) | part of the version info? |
 | 0x1D76 | 2 | ? |
 | 0x1E22 | 4 | ? (single query on connect) |
 
@@ -84,7 +86,7 @@ Observed on 2026-12-01 (one full burn with one reload), refined with the burns o
 | 0 | Aus | cold / off (from ~50 °C flue gas downwards); also while the air damper is in manual mode | – |
 | 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes, on a cold start until the flue gas reaches ~50 °C | 100 % |
 | 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~227 °C) | 100 %, 90 % near the peak |
-| 3 | Nachgelegt / Anfeuern | flue gas has fallen 12–25 K from its peak; always lasts exactly 5 min, then 4. No reload was ever seen during this phase, so it is the likely moment of the app's reload alarm (beep) – unconfirmed | 64–69 % (lower if already lower) |
+| 3 | Nachlegen | flue gas has fallen 12–25 K from its peak; always lasts exactly 5 min, then 4. **The stove beeps (reload alarm) when this phase starts**: confirmed twice on 2026-12-04 (19:30:22 and 19:52:51, to the second) | 64–69 % at heating power 3, 30–39 % at 2 |
 | 4 | Ausglühen | burn-out / embers, flue gas falling further. After 40 min the stove moves on to 5 or 8 | 15 % |
 | 5 | – | seen once (2026-12-02 21:42, automatic mode, door closed, flue gas 112 °C): 4 min air boost, flue gas rose to 121 °C, then 3 → 4 | 100 % |
 | 8 | Ausglühen | late burn-out after 40 min in 4 (2026-12-02 22:31, flue gas 87 °C); back to 0 at ~50 °C flue gas | 5 % |
