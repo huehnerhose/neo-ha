@@ -57,8 +57,9 @@ and newly added entities get entity IDs based on the new names.
 | Set air damper manually | Luftschieber manuell setzen | number (0–100 %) |
 | Air damper automatic | Luftschieber Automatik | switch |
 | Fireplace Bluetooth connected | Kamin Bluetooth verbunden | switch |
-| Status 1E2A | Status 1E2A | sensor, register 0x1E2A: 128 from lighting until the first reload alarm, else 0 (status bits?) |
-| Register 1EF2, 1E64, … (17) | Register 1EF2, 1E64, … | diagnostic sensors: raw values of the registers the app reads whose meaning is unknown (see PROTOCOL.md); the extra ones are read every ~60 s |
+| Lighting active (1E2A) | Anheizen aktiv (1E2A) | sensor, register 0x1E2A: 128 from lighting until the first reload alarm, else 0 |
+| Reload alarm (1E8C) | Nachlege-Alarm (1E8C) | sensor, register 0x1E8C: 1 shortly after a reload alarm (phase 3) until phase 4 or the door opens, else 0 |
+| Register 1EF2, 1E64, … (16) | Register 1EF2, 1E64, … | diagnostic sensors: raw values of the registers the app reads whose meaning is unknown (see PROTOCOL.md); the extra ones are read every ~60 s |
 
 To add another language, copy `lang/en.yaml`, translate the values and include the new file.
 
@@ -78,7 +79,7 @@ graphs and a diagnostics row. It expects the German entity names with the device
 "Wohnzimmer" (entity IDs like `sensor.wohnzimmer_kamin_abgastemperatur`); adjust the IDs otherwise.
 
 Create a new dashboard in Home Assistant, open the raw configuration editor and paste the file.
-The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachlegen or Ausglühen; the names are in
+The phase (register 0x1E82) is shown as Aus, Zünden, Abbrand, Nachlegen, Ausglühen, Luftstoß or Glut halten; the names are in
 the `namen` map in the first markdown card.
 
 ### Reload alarm
