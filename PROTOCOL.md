@@ -90,9 +90,9 @@ Observed on 2026-12-01 (one full burn with one reload), refined with the burns o
 | 1 | Zünden | door opened (lighting or reloading); stays ~1 min after the door closes, on a cold start until the flue gas reaches ~50 °C. Also seen without a door event for very short openings (the door contact can miss them) | 100 % |
 | 2 | Abbrand | main burn: flue gas rising and at its peak (up to ~272 °C); above ~250 °C the damper closes to 30–40 % | 100 %, 90 % near the peak |
 | 3 | Nachlegen | flue gas has fallen ~14 K (10–23 K, 9 of 9 cases) below its peak since the last door opening; always lasts exactly 5 min, then 4. Also follows phase 5 (then without the reload alarm flag 0x1E8C). **The stove beeps (reload alarm) when this phase starts**: confirmed twice on 2026-12-04 (19:30:22 and 19:52:51, to the second) | 64–69 % at heating power 3, 30–39 % at 2 |
-| 4 | Ausglühen | burn-out / embers, flue gas falling further. Exactly 40 min after phase 4 starts the stove moves on: to 5 if the flue gas is still above ~100 °C (seen at 102, 112, 153 °C), to 8 if it is lower (79, 87 °C) | 15 % |
-| 5 | Luftstoß | air boost after 40 min in 4 with flue gas still above ~100 °C (2026-12-02 21:42, 2026-12-03 22:32, 2026-12-04 22:23): 3.5 min at 100 %, flue gas rises ~10 K, then 3 (5 min) → 4, and the 40-min check starts again | 100 % |
-| 8 | Glut halten | embers only: after 40 min in 4 with flue gas below ~100 °C (2026-12-02 22:31 at 87 °C, 2026-12-03 23:20 at 79 °C); back to 0 at ~50 °C flue gas | 5 % |
+| 4 | Ausglühen | burn-out / embers, flue gas falling further. Exactly 40 min after phase 4 starts the stove moves on: the first time to 5 (one air boost), the second time to 8. Seen on all three evenings (12-02, 12-03, 12-04); not tied to the flue gas temperature (5 at 102–153 °C, 8 at 79–113 °C) | 15 % |
+| 5 | Luftstoß | air boost after the first 40 min in 4 (2026-12-02 21:42, 2026-12-03 22:32, 2026-12-04 22:23): 3.5 min at 100 %, flue gas rises ~10 K, then 3 (5 min) → 4, and the 40-min check starts again | 100 % |
+| 8 | Glut halten | embers only: after the second 40 min in 4, i.e. 40 min after the air boost (2026-12-02 22:31 at 87 °C, 2026-12-03 23:20 at 79 °C, 2026-12-04 23:11 at 113 °C); back to 0 at ~50 °C flue gas | 5 % |
 
 Reloading (door opened) jumps from 4 straight back to 1, then 2. The damper steps match the phase
 changes to the minute, so the controller clearly drives the damper from this value.
