@@ -358,10 +358,14 @@ switch:
 interval:
   - interval: 15s
     then:
-      # Only poll while connected and encrypted (otherwise reads fail)
+      # Only poll while connected and encrypted (otherwise reads fail), and skip the
+      # cycle while a register write is running or waiting. poll_stove must NOT wait
+      # for write_reg itself: write_reg waits for poll_stove, and if both wait for
+      # each other, poll_stove hangs forever ("already running" every 15 s, values
+      # freeze until reboot; seen 2026-12-06 after setting the damper manually).
       - if:
           condition:
-            lambda: 'return id(neo).connected() && id(neo).is_paired();'
+            lambda: 'return id(neo).connected() && id(neo).is_paired() && !id(write_reg).is_running();'
           then:
             - script.execute: poll_stove
 
@@ -396,7 +400,6 @@ script:
   - id: poll_stove
     mode: single
     then:
-      - script.wait: write_reg
       # Blocks 0-2 every cycle, plus one extra block (3..6) in rotation
       - repeat:
           count: 4
