@@ -10,6 +10,7 @@ substitutions:
   name_reg_1d98: "Raumtemperatur (1D98)"
   name_damper_manual: "Luftschieber manuell"
   name_door: "Kamintür"
+  name_data_ok: "Kamin Daten aktuell"
   name_ble_connected: "Kamin Bluetooth verbunden"
   name_damper_auto: "Luftschieber Automatik"
   name_set_heating_power: "Heizleistung einstellen"

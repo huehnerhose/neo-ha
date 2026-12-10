@@ -10,6 +10,7 @@ substitutions:
   name_reg_1d98: "Room temperature (1D98)"
   name_damper_manual: "Air damper manual"
   name_door: "Fireplace door"
+  name_data_ok: "Stove data current"
   name_ble_connected: "Fireplace Bluetooth connected"
   name_damper_auto: "Air damper automatic"
   name_set_heating_power: "Set heating power"

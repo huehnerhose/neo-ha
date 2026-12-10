@@ -107,6 +107,10 @@ globals:
   - id: extra_block
     type: int
     initial_value: '3'
+  # millis() of the last answer from the stove that passed the marker check (watchdog)
+  - id: last_ok_ms
+    type: uint32_t
+    initial_value: '0'
 
 # Raw read of FFF2; distributes the values according to the current block
 sensor:
@@ -136,6 +140,7 @@ sensor:
         return NAN;
       }
       id(block_ok) = true;
+      id(last_ok_ms) = millis();
       switch (b) {
         case 0:  // 1CCE 1E62 1CD4 1EF2 1D98
           id(air_damper).publish_state(v[1]);
@@ -335,6 +340,15 @@ binary_sensor:
     id: door
     name: "${name_door}"
     device_class: door
+  # On while the stove answered within the last 2 minutes. Off = values in HA are stale
+  # (BLE link lost or polling stuck), even though the ESP itself is still online.
+  - platform: template
+    id: data_ok
+    name: "${name_data_ok}"
+    device_class: connectivity
+    entity_category: diagnostic
+    lambda: |-
+      return id(last_ok_ms) != 0 && millis() - id(last_ok_ms) < 120000;
 
 # Turn off to disconnect so the phone app can connect again (only 1 connection possible)
 switch:
@@ -368,6 +382,31 @@ interval:
             lambda: 'return id(neo).connected() && id(neo).is_paired() && !id(write_reg).is_running();'
           then:
             - script.execute: poll_stove
+
+  # Watchdog. 2026-12-10 the values froze at 05:30 with the ESP still online in HA and no
+  # register write before it; only a power cycle helped. So if the stove has not answered
+  # for 3 minutes, drop the BLE link and poll afresh (ble_client reconnects by itself);
+  # after 10 minutes reboot the ESP. Paused while Bluetooth is switched off on purpose
+  # (e.g. so the phone app can connect).
+  - interval: 60s
+    then:
+      - lambda: |-
+          if (!id(neo).enabled) {
+            id(last_ok_ms) = millis();
+            return;
+          }
+          if (id(last_ok_ms) == 0) id(last_ok_ms) = millis();
+          uint32_t age = millis() - id(last_ok_ms);
+          if (age >= 600000) {
+            ESP_LOGE("neo", "No answer from the stove for %u s, rebooting", (unsigned) (age / 1000));
+            App.safe_reboot();
+          } else if (age >= 180000) {
+            ESP_LOGW("neo", "No answer from the stove for %u s (connected: %s, paired: %s, poll running: %s), reconnecting",
+                     (unsigned) (age / 1000), YESNO(id(neo).connected()), YESNO(id(neo).is_paired()),
+                     YESNO(id(poll_stove).is_running()));
+            id(poll_stove).stop();
+            id(neo).disconnect();
+          }
 
 script:
   # Write a register like the app does: FFF1 <- address, FFF2 <- value (int16 LE)
