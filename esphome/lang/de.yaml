@@ -19,3 +19,8 @@ substitutions:
   name_register: "Register"
   name_lighting_1e2a: "Anheizen aktiv (1E2A)"
   name_reload_alarm_1e8c: "Nachlege-Alarm (1E8C)"
+  name_reset_reason: "Letzter Reset-Grund"
+  name_uptime: "Laufzeit seit Neustart"
+  name_free_heap: "Freier Speicher"
+  name_min_free_heap: "Freier Speicher Minimum"
+  name_wifi_signal: "WLAN-Signal"
