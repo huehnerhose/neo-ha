@@ -21,6 +21,9 @@ esp32:
   board: esp32dev
   framework:
     type: esp-idf
+  # Hardware (task) watchdog: if the main loop hangs for this long, the ESP resets itself.
+  # This is ESPHome's default, written out so it is visible.
+  watchdog_timeout: 5s
 
 logger:
   level: DEBUG
@@ -28,12 +31,24 @@ logger:
     # Shows "Found device" / "Connecting" / disconnect reasons while setting up.
     esp32_ble_client: DEBUG
     ble_client: DEBUG
+# 2026-12-20 and 2026-12-24 Home Assistant lost the ESP completely (all entities unavailable)
+# until a power cycle. Reboot after 5 minutes without Home Assistant or WiFi instead of the
+# default 15, so the ESP comes back on its own. Do not pull the power then: a power cycle
+# erases the reset reason below.
 api:
+  reboot_timeout: 5min
 ota:
   - platform: esphome
 wifi:
   ssid: !secret wifi_ssid
   password: !secret wifi_password
+  reboot_timeout: 5min
+
+# Diagnostics for those outages: why the ESP restarted last time (e.g. task watchdog,
+# panic, brownout, software reboot by a watchdog below), plus uptime and free memory to
+# spot a memory leak in the history.
+debug:
+  update_interval: 60s
 
 # The stove pairs with a fixed PIN (passkey) 000000, like in the app.
 # The ESP32 acts as a "keyboard" and answers the passkey request below.
@@ -331,6 +346,23 @@ sensor:
     entity_category: diagnostic
     state_class: measurement
     accuracy_decimals: 0
+
+  - platform: uptime
+    name: "${name_uptime}"
+    update_interval: 60s
+  - platform: debug
+    free:
+      name: "${name_free_heap}"
+    min_free:
+      name: "${name_min_free_heap}"
+  - platform: wifi_signal
+    name: "${name_wifi_signal}"
+    update_interval: 60s
+
+text_sensor:
+  - platform: debug
+    reset_reason:
+      name: "${name_reset_reason}"
 
 binary_sensor:
   - platform: template

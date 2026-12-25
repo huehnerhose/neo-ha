@@ -19,3 +19,8 @@ substitutions:
   name_register: "Register"
   name_lighting_1e2a: "Lighting active (1E2A)"
   name_reload_alarm_1e8c: "Reload alarm (1E8C)"
+  name_reset_reason: "Last reset reason"
+  name_uptime: "Uptime"
+  name_free_heap: "Free heap"
+  name_min_free_heap: "Free heap minimum"
+  name_wifi_signal: "WiFi signal"
